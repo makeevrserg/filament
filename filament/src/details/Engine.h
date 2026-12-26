@@ -634,6 +634,18 @@ public:
         backend::CallbackHandler* handler = nullptr,
         utils::Invocable<void(Material*)>&& callback = {});
 
+    void compile(
+        backend::CompilerPriorityQueue priority,
+        FMaterial const* material,
+        FView const* view,
+        utils::tribool directionalLighting,
+        utils::tribool extraDirectionalLights,
+        utils::tribool dynamicLighting,
+        utils::tribool shadowReceiver,
+        utils::tribool skinning,
+        backend::CallbackHandler* handler = nullptr,
+        utils::Invocable<void(Material*)>&& callback = {});
+
     static utils::FixedCapacityVector<Variant> getMaterialCompileVariants(
         FView const* view,
         FMaterial const* material,
@@ -641,6 +653,14 @@ public:
 
     static utils::FixedCapacityVector<DynamicSpecConstKey> getMaterialCompileDynamicSpecConstKey(
         FView const* view, FMaterial const* material, utils::tribool shadowReceiver) noexcept;
+
+    static utils::FixedCapacityVector<DynamicSpecConstKey> getMaterialCompileDynamicSpecConstKey(
+        FView const* view,
+        FMaterial const* material,
+        utils::tribool directionalLighting,
+        utils::tribool extraDirectionalLights,
+        utils::tribool dynamicLighting,
+        utils::tribool shadowReceiver) noexcept;
 
 private:
     explicit FEngine(Builder const& builder);
