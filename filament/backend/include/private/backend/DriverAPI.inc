@@ -177,6 +177,9 @@ DECL_DRIVER_API_0(flush)
 // flush and wait for the effects to be done
 DECL_DRIVER_API_0(finish)
 
+// persist the driver's pipeline cache to the platform's blob cache, if supported
+DECL_DRIVER_API_0(flushPipelineCache)
+
 // reset state tracking, if the driver does any state tracking (e.g. GL)
 DECL_DRIVER_API_0(resetState)
 

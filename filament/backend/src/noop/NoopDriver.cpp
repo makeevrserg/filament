@@ -106,6 +106,9 @@ void NoopDriver::flush(int) {
 void NoopDriver::finish(int) {
 }
 
+void NoopDriver::flushPipelineCache(int) {
+}
+
 void NoopDriver::destroyRenderPrimitive(Handle<HwRenderPrimitive> rph) {
 }
 

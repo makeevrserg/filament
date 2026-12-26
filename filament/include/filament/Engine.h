@@ -1286,6 +1286,21 @@ public:
     void flush();
 
     /**
+     * Requests that the backend persist its pipeline cache to the platform's blob cache
+     * asynchronously, without waiting for the backend's idle heuristic or Engine destruction.
+     *
+     * <p>This is useful once initial scene setup settles or when an application enters the
+     * background (e.g. Android's `onStop`), when the process may be terminated before
+     * `Engine::destroy()` is called.</p>
+     *
+     * <p>On backends that do not support pipeline cache persistence, or when persistence or a
+     * blob cache is not configured, this is a no-op.</p>
+     *
+     * @note If the backend thread has encountered an unrecoverable error, this function becomes a no-op.
+     */
+    void flushPipelineCache();
+
+    /**
      * Runs one amortized garbage-collection cycle on the Engine's internal component managers,
      * scenes, and deferred asynchronous destructions, and advances the EntityManager epoch so
      * destroyed entity IDs can be recycled.

@@ -512,6 +512,9 @@ void MetalDriver::flush(int) {
     submitPendingCommands(mContext);
 }
 
+void MetalDriver::flushPipelineCache(int) {
+}
+
 void MetalDriver::finish(int) {
     FILAMENT_CHECK_PRECONDITION(!isInRenderPass(mContext))
             << "finish must be called outside of a render pass.";

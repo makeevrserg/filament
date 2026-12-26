@@ -153,6 +153,10 @@ public:
     // Set the current bindings for the pipeline and descriptor sets back to empty.
     void resetBoundPipeline();
 
+    // Requests an asynchronous save of the VkPipelineCache to the platform's blob cache on the
+    // compiler thread, without waiting for gc()'s quiet period.
+    void requestSavePipelineCache() noexcept;
+
     // Destroys all managed Vulkan objects. This should be called before changing the VkDevice.
     void terminate() noexcept;
     void gc() noexcept;

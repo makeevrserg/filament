@@ -386,6 +386,10 @@ void Engine::flush() {
     downcast(this)->flush();
 }
 
+void Engine::flushPipelineCache() {
+    downcast(this)->flushPipelineCache();
+}
+
 void Engine::gc() {
     downcast(this)->gc();
 }
