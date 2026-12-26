@@ -318,6 +318,18 @@ void FView::setDynamicResolutionOptions(DynamicResolutionOptions const& options)
     }
 }
 
+void FView::resetDynamicResolutionScale() noexcept {
+    mPidController.reset();
+    if (mDynamicResolution.enabled) {
+        mScale = clamp(float2(1.0f), mDynamicResolution.minScale, mDynamicResolution.maxScale);
+        mDynamicResolutionResetPending = true;
+    } else {
+        mScale = 1.0f;
+        mDynamicResolutionResetPending = false;
+    }
+    mDynamicResolutionSettleFrames = 0;
+}
+
 void FView::setDynamicLightingOptions(float const zLightNear, float const zLightFar) noexcept {
     mFroxelizer.setOptions(zLightNear, zLightFar);
 }
@@ -339,6 +351,15 @@ float2 FView::updateScale(FEngine& engine,
 
     DynamicResolutionOptions const& options = mDynamicResolution;
     if (options.enabled) {
+        if (UTILS_UNLIKELY(mDynamicResolutionResetPending)) {
+            mDynamicResolutionResetPending = false;
+            mDynamicResolutionSettleFrames = std::max<uint32_t>(3u, (frameRateOptions.history / 2u) + 3u);
+        }
+        if (UTILS_UNLIKELY(mDynamicResolutionSettleFrames > 0)) {
+            --mDynamicResolutionSettleFrames;
+            mScale = clamp(float2(1.0f), options.minScale, options.maxScale);
+            return mScale;
+        }
         // if timerQueries are not supported, info.valid will always be false; but in that case
         // we're guaranteed that minScale == maxScale.
         if (!UTILS_UNLIKELY(info.valid)) {
@@ -418,6 +439,8 @@ float2 FView::updateScale(FEngine& engine,
         mPidController.setIntegralInhibitionEnabled(mScale != s);
     } else {
         mScale = 1.0f;
+        mDynamicResolutionResetPending = false;
+        mDynamicResolutionSettleFrames = 0;
     }
 
 #ifndef NDEBUG
