@@ -493,6 +493,9 @@ public:
     // flush the current buffer
     void flush();
 
+    // request asynchronous persistence of the backend's pipeline cache
+    void flushPipelineCache();
+
     // flush the current buffer based on some heuristics
     void flushIfNeeded() {
         auto const counter = mFlushCounter + 1;

@@ -252,6 +252,9 @@ void WebGPUDriver::flush(int) {
     mQueueManager.flush();
 }
 
+void WebGPUDriver::flushPipelineCache(int) {
+}
+
 void WebGPUDriver::finish(int /* dummy */) {
     if (getJobWorker()) {
         getJobWorker()->drain();

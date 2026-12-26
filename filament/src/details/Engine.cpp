@@ -902,6 +902,14 @@ void FEngine::flush() {
     }
 }
 
+void FEngine::flushPipelineCache() {
+    if (UTILS_VERY_UNLIKELY(mCommandBufferQueue.hasUnrecoverableError())) {
+        return;
+    }
+    getDriverApi().flushPipelineCache();
+    flush();
+}
+
 void FEngine::flushAndWait() {
     flushAndWait(FENCE_WAIT_FOR_EVER);
 }

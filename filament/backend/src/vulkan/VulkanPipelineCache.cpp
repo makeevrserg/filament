@@ -950,6 +950,26 @@ bool VulkanPipelineCache::savePipelineCache() noexcept {
     return true;
 }
 
+void VulkanPipelineCache::requestSavePipelineCache() noexcept {
+    if (!mContext.isPipelineCachePersistenceEnabled() || !mPlatform.hasInsertBlobFunc() ||
+            mPipelineCache == VK_NULL_HANDLE) {
+        return;
+    }
+    // Update gc()'s tracking so it does not schedule a redundant save after the quiet period.
+    // If any async prewarm jobs are queued ahead of this LOW-priority save, they run first on
+    // the single compiler thread and are included in this save.
+    mPipelinesSeen = mPipelinesCreated.load(std::memory_order_relaxed);
+    mPipelinesSeenAt = mCurrentTime;
+    mPipelinesUnsaved.store(false, std::memory_order_relaxed);
+    mCompilerThreadPool.queue(CompilerPriorityQueue::LOW, std::make_shared<ProgramToken>(),
+            [this]() {
+                if (mPipelinesCreated.load(std::memory_order_relaxed) > 0 &&
+                        !savePipelineCache()) {
+                    mPipelinesUnsaved.store(true, std::memory_order_relaxed);
+                }
+            });
+}
+
 void VulkanPipelineCache::gc() noexcept {
     // The timestamp associated with a given cache entry represents "time" as a count of flush
     // events since the cache was constructed. If any cache entry was most recently used over
