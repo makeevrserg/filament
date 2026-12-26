@@ -4714,6 +4714,9 @@ void OpenGLDriver::flush(int) {
     }
 }
 
+void OpenGLDriver::flushPipelineCache(int) {
+}
+
 void OpenGLDriver::finish(int) {
     DEBUG_MARKER()
     if (getJobWorker()) {

@@ -778,6 +778,11 @@ void VulkanDriver::flush(int) {
     endCommandRecording();
 }
 
+void VulkanDriver::flushPipelineCache(int) {
+    FVK_SYSTRACE_SCOPE();
+    mPipelineCache.requestSavePipelineCache();
+}
+
 void VulkanDriver::finish(int dummy) {
     FVK_SYSTRACE_SCOPE();
 

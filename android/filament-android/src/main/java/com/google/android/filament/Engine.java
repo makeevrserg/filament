@@ -1059,6 +1059,22 @@ public class Engine {
     }
 
     /**
+     * Requests that the backend persist its pipeline cache to the platform's blob cache asynchronously, without waiting for the backend's idle heuristic or Engine destruction.
+     *
+     * <p>This is useful once initial scene setup settles or when an application enters the
+     * background (e.g. Android's {@code onStop}), when the process may be terminated before
+     * {@code Engine::destroy()} is called.</p>
+     *
+     * <p>On backends that do not support pipeline cache persistence, or when persistence or a
+     * blob cache is not configured, this is a no-op.</p>
+     *
+     * <p>If the backend thread has encountered an unrecoverable error, this function becomes a no-op.</p>
+     */
+    public void flushPipelineCache() {
+        nFlushPipelineCache(getNativeObject());
+    }
+
+    /**
      * Runs one amortized garbage-collection cycle on the Engine's internal component managers, scenes, and deferred asynchronous destructions, and advances the EntityManager epoch so destroyed entity IDs can be recycled.
      *
      * <p>This is called automatically by Renderer::endFrame() and Renderer::skipFrame(), so
@@ -1522,6 +1538,7 @@ public class Engine {
     private static native void nFlushAndWait(long nativeEngine);
     private static native boolean nFlushAndWait(long nativeEngine, @IntRange(from = 0) long timeout);
     private static native void nFlush(long nativeEngine);
+    private static native void nFlushPipelineCache(long nativeEngine);
     private static native void nGc(long nativeEngine);
     private static native boolean nIsPaused(long nativeEngine);
     private static native void nSetPaused(long nativeEngine, boolean paused);
