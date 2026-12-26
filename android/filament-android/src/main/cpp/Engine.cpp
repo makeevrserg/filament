@@ -395,11 +395,20 @@ Java_com_google_android_filament_Engine_nGetFeatureFlag(JNIEnv *env, jclass claz
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_google_android_filament_Engine_nCompile(JNIEnv *env, jclass clazz, jlong nativeEngine, jint priority, jlong material, jlong view, jint shadowReceiver, jint skinning, jobject handler, jobject callback) {
+Java_com_google_android_filament_Engine_nCompile__JIJJIILjava_lang_Object_2Ljava_lang_Runnable_2(JNIEnv *env, jclass clazz, jlong nativeEngine, jint priority, jlong material, jlong view, jint shadowReceiver, jint skinning, jobject handler, jobject callback) {
     Engine* that = (Engine*) nativeEngine;
     JniCallback* jniCallback = JniCallback::make(env, handler, callback);
     filament::android::wrapJni<void>(env, [=]() {
         that->compile((backend::CompilerPriorityQueue)priority, (Material*)material, (View*)view, (Engine::FeatureState)shadowReceiver, (Engine::FeatureState)skinning, jniCallback->getHandler(), [jniCallback](auto&&...) { JniCallback::postToJavaAndDestroy(jniCallback); });
+    });
+}
+
+extern "C" JNIEXPORT void JNICALL
+Java_com_google_android_filament_Engine_nCompile__JIJJIIIIILjava_lang_Object_2Ljava_lang_Runnable_2(JNIEnv *env, jclass clazz, jlong nativeEngine, jint priority, jlong material, jlong view, jint directionalLighting, jint extraDirectionalLights, jint dynamicLighting, jint shadowReceiver, jint skinning, jobject handler, jobject callback) {
+    Engine* that = (Engine*) nativeEngine;
+    JniCallback* jniCallback = JniCallback::make(env, handler, callback);
+    filament::android::wrapJni<void>(env, [=]() {
+        that->compile((backend::CompilerPriorityQueue)priority, (Material*)material, (View*)view, (Engine::FeatureState)directionalLighting, (Engine::FeatureState)extraDirectionalLights, (Engine::FeatureState)dynamicLighting, (Engine::FeatureState)shadowReceiver, (Engine::FeatureState)skinning, jniCallback->getHandler(), [jniCallback](auto&&...) { JniCallback::postToJavaAndDestroy(jniCallback); });
     });
 }
 

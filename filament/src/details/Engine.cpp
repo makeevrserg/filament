@@ -1928,27 +1928,69 @@ FixedCapacityVector<Variant> FEngine::getMaterialCompileVariants(
 
 FixedCapacityVector<DynamicSpecConstKey> FEngine::getMaterialCompileDynamicSpecConstKey(
         FView const* view, FMaterial const* material, tribool const shadowReceiver) noexcept {
-    // Will add more as we turn more variants into spec constants
-    // the maximum possible is 2 keys (with and without shadow receiving)
-    auto keys = FixedCapacityVector<DynamicSpecConstKey>::with_capacity(2);
+    return getMaterialCompileDynamicSpecConstKey(view, material,
+            tribool(view->hasDirectionalLighting()),
+            tribool(view->hasExtraDirectionalLights()),
+            tribool(view->hasDynamicLighting()),
+            shadowReceiver);
+}
+
+FixedCapacityVector<DynamicSpecConstKey> FEngine::getMaterialCompileDynamicSpecConstKey(
+        FView const* view,
+        FMaterial const* material,
+        tribool const directionalLighting,
+        tribool const extraDirectionalLights,
+        tribool const dynamicLighting,
+        tribool const shadowReceiver) noexcept {
+    MaterialDefinition const& definition = material->getDefinition();
+    const bool isMaterialLit = definition.isVariantLit;
+    MaterialDomain const materialDomain = definition.materialDomain;
+
+    // Starts with 1 key and up to 4 tribool dimensions can double it at most 4 times (16 <= 32).
+    static_assert(DYNAMIC_SPEC_CONST_KEY_COUNT >= 16);
+    auto rawKeys = FixedCapacityVector<DynamicSpecConstKey>::with_capacity(
+            DYNAMIC_SPEC_CONST_KEY_COUNT);
+
     DynamicSpecConstKey baseKey;
-    const bool isMaterialLit = material->getDefinition().isVariantLit;
-    baseKey.setDynamicLighting(isMaterialLit && view->hasDynamicLighting());
-    baseKey.setExtraDirectionalLights(isMaterialLit && view->hasExtraDirectionalLights());
-    baseKey.setDirectionalLighting(isMaterialLit && view->hasDirectionalLighting());
     // Note: fog can also be disabled per renderable (RenderableManager::setFogEnabled()); like
     // the variant-based precompile before it, we only precompile the view-level choice here.
     baseKey.setFog(view->hasFog());
+    rawKeys.push_back(baseKey);
 
-    // Only respect shadowReceiver when the shading model is lit or hasShadowMultiplier.
-    if (isMaterialLit && shadowReceiver.is_indeterminate()) {
-        DynamicSpecConstKey shadowReceiverKey = baseKey;
-        shadowReceiverKey.setShadowReceiver(true);
-        keys.push_back(baseKey);
-        keys.push_back(shadowReceiverKey);
-    } else {
-        baseKey.setShadowReceiver(isMaterialLit && shadowReceiver.is_true());
-        keys.push_back(baseKey);
+    if (isMaterialLit) {
+        auto apply = [&rawKeys](tribool const value, auto setter) {
+            if (value.is_indeterminate()) {
+                size_t const count = rawKeys.size();
+                for (size_t i = 0; i < count; ++i) {
+                    DynamicSpecConstKey k = rawKeys[i];
+                    (rawKeys[i].*setter)(false);
+                    (k.*setter)(true);
+                    rawKeys.push_back(k);
+                }
+            } else {
+                bool const b = value.is_true();
+                for (size_t i = 0; i < rawKeys.size(); ++i) {
+                    (rawKeys[i].*setter)(b);
+                }
+            }
+        };
+
+        apply(directionalLighting, &DynamicSpecConstKey::setDirectionalLighting);
+        apply(extraDirectionalLights, &DynamicSpecConstKey::setExtraDirectionalLights);
+        apply(dynamicLighting, &DynamicSpecConstKey::setDynamicLighting);
+        apply(shadowReceiver, &DynamicSpecConstKey::setShadowReceiver);
+    }
+
+    auto keys = FixedCapacityVector<DynamicSpecConstKey>::with_capacity(rawKeys.size());
+    std::array<bool, DYNAMIC_SPEC_CONST_KEY_COUNT> seen{};
+    for (DynamicSpecConstKey const rawKey : rawKeys) {
+        DynamicSpecConstKey const filtered = DynamicSpecConstKey::filterProgramSpecKey(
+                Variant{}, rawKey, materialDomain, isMaterialLit);
+        assert_invariant(filtered.key < DYNAMIC_SPEC_CONST_KEY_COUNT);
+        if (!seen[filtered.key]) {
+            seen[filtered.key] = true;
+            keys.push_back(filtered);
+        }
     }
 
     return keys;
@@ -1962,9 +2004,27 @@ void FEngine::compile(
         tribool const skinning,
         CallbackHandler* handler,
         Invocable<void(Material*)>&& callback) {
+    compile(priority, material, view,
+            tribool(view->hasDirectionalLighting()),
+            tribool(view->hasExtraDirectionalLights()),
+            tribool(view->hasDynamicLighting()),
+            shadowReceiver, skinning, handler, std::move(callback));
+}
+
+void FEngine::compile(
+        CompilerPriorityQueue const priority,
+        FMaterial const* material,
+        FView const* view,
+        tribool const directionalLighting,
+        tribool const extraDirectionalLights,
+        tribool const dynamicLighting,
+        tribool const shadowReceiver,
+        tribool const skinning,
+        CallbackHandler* handler,
+        Invocable<void(Material*)>&& callback) {
     auto const variants = getMaterialCompileVariants(view, material, skinning);
-    auto const dynamicSpecConstKeys =
-            getMaterialCompileDynamicSpecConstKey(view, material, shadowReceiver);
+    auto const dynamicSpecConstKeys = getMaterialCompileDynamicSpecConstKey(view, material,
+            directionalLighting, extraDirectionalLights, dynamicLighting, shadowReceiver);
     const_cast<FMaterial*>(material)->compile(priority, variants, dynamicSpecConstKeys, handler,
             std::move(callback));
 }

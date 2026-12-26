@@ -1609,6 +1609,96 @@ public:
                 std::move(callback));
     }
 
+    /**
+     * Asynchronously ensures that the variants of the specified Material needed to render it
+     * in the provided View are compiled, with explicit lighting specialization states.
+     *
+     * Unlike the overload that queries lighting state from the View (which is only populated
+     * after the first View::prepare() pass), this overload lets callers prewarm exact lighting
+     * combinations before the first frame is rendered.
+     *
+     * @param priority               Which priority queue to use, LOW or HIGH.
+     * @param material               The Material to compile.
+     * @param view                   The View in which the material will be rendered.
+     * @param directionalLighting    Indicates whether to compile directional lighting specializations.
+     *                               Pass \p utils::tribool::indeterminate to compile both permutations.
+     * @param extraDirectionalLights Indicates whether to compile extra directional lights specializations.
+     *                               Ignored when directionalLighting is false.
+     *                               Pass \p utils::tribool::indeterminate to compile both permutations.
+     * @param dynamicLighting        Indicates whether to compile dynamic lighting specializations.
+     *                               Pass \p utils::tribool::indeterminate to compile both permutations.
+     * @param shadowReceiver         Indicates whether to compile the shadow receiver specializations.
+     *                               Pass \p utils::tribool::indeterminate to compile both permutations.
+     * @param skinning               Indicates whether to compile the skinning variants.
+     *                               Pass \p utils::tribool::indeterminate to compile both permutations.
+     * @param handler                Handler to dispatch the callback or nullptr for the default handler.
+     * @param callback               Callback called on the main thread when the compilation is done
+     *                               by the backend.
+     *
+     * @see Material::compile
+     */
+    UTILS_NOAPIGEN
+    void compile(
+            backend::CompilerPriorityQueue priority,
+            Material const* UTILS_NONNULL material,
+            View const* UTILS_NONNULL view,
+            utils::tribool directionalLighting,
+            utils::tribool extraDirectionalLights,
+            utils::tribool dynamicLighting,
+            utils::tribool shadowReceiver,
+            utils::tribool skinning,
+            backend::CallbackHandler* UTILS_NULLABLE handler = nullptr,
+            utils::Invocable<void(Material* UTILS_NONNULL)>&& callback = {});
+
+    /**
+     * Asynchronously ensures that the variants of the specified Material needed to render it
+     * in the provided View are compiled, with explicit lighting specialization states.
+     *
+     * Unlike the overload that queries lighting state from the View (which is only populated
+     * after the first frame is prepared), this overload lets callers prewarm exact lighting
+     * combinations before the first frame is rendered.
+     *
+     * @param priority               Which priority queue to use, LOW or HIGH.
+     * @param material               The Material to compile.
+     * @param view                   The View in which the material will be rendered.
+     * @param directionalLighting    Indicates whether to compile directional lighting specializations.
+     *                               Pass \p FeatureState::INDETERMINATE to compile both permutations.
+     * @param extraDirectionalLights Indicates whether to compile extra directional lights specializations.
+     *                               Ignored when directionalLighting is DISABLED.
+     *                               Pass \p FeatureState::INDETERMINATE to compile both permutations.
+     * @param dynamicLighting        Indicates whether to compile dynamic lighting specializations.
+     *                               Pass \p FeatureState::INDETERMINATE to compile both permutations.
+     * @param shadowReceiver         Indicates whether to compile the shadow receiver specializations.
+     *                               Pass \p FeatureState::INDETERMINATE to compile both permutations.
+     * @param skinning               Indicates whether to compile the skinning variants.
+     *                               Pass \p FeatureState::INDETERMINATE to compile both permutations.
+     * @param handler                Handler to dispatch the callback or nullptr for the default handler.
+     * @param callback               Callback called on the main thread when the compilation is done
+     *                               by the backend.
+     *
+     * @see Material::compile
+     */
+    inline void compile(
+            backend::CompilerPriorityQueue priority,
+            Material const* UTILS_NONNULL material,
+            View const* UTILS_NONNULL view,
+            FeatureState directionalLighting,
+            FeatureState extraDirectionalLights,
+            FeatureState dynamicLighting,
+            FeatureState shadowReceiver,
+            FeatureState skinning,
+            backend::CallbackHandler* UTILS_NULLABLE handler = nullptr,
+            utils::Invocable<void(Material* UTILS_NONNULL)>&& callback = {}) {
+        compile(priority, material, view,
+                utils::tribool(utils::tribool::Value(directionalLighting)),
+                utils::tribool(utils::tribool::Value(extraDirectionalLights)),
+                utils::tribool(utils::tribool::Value(dynamicLighting)),
+                utils::tribool(utils::tribool::Value(shadowReceiver)),
+                utils::tribool(utils::tribool::Value(skinning)),
+                handler,
+                std::move(callback));
+    }
+
 protected:
     //! \privatesection
     Engine() noexcept = default;

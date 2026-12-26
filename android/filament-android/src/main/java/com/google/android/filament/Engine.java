@@ -1269,6 +1269,37 @@ public class Engine {
         nCompile(getNativeObject(), priority.ordinal(), material.getNativeObject(), view.getNativeObject(), shadowReceiver.toFilamentNative(), skinning.toFilamentNative(), handler, callback);
     }
 
+    /**
+     * Asynchronously ensures that the variants of the specified Material needed to render it in the provided View are compiled, with explicit lighting specialization states.
+     *
+     * <p>Unlike the overload that queries lighting state from the View (which is only populated
+     * after the first frame is prepared), this overload lets callers prewarm exact lighting
+     * combinations before the first frame is rendered.</p>
+     *
+     * @param priority Which priority queue to use, LOW or HIGH.
+     * @param material The Material to compile.
+     * @param view The View in which the material will be rendered.
+     * @param directionalLighting Indicates whether to compile directional lighting specializations.
+     *                       Pass {@code FeatureState::INDETERMINATE} to compile both permutations.
+     * @param extraDirectionalLights Indicates whether to compile extra directional lights specializations.
+     *                       Ignored when directionalLighting is DISABLED.
+     *                       Pass {@code FeatureState::INDETERMINATE} to compile both permutations.
+     * @param dynamicLighting Indicates whether to compile dynamic lighting specializations.
+     *                       Pass {@code FeatureState::INDETERMINATE} to compile both permutations.
+     * @param shadowReceiver Indicates whether to compile the shadow receiver specializations.
+     *                       Pass {@code FeatureState::INDETERMINATE} to compile both permutations.
+     * @param skinning Indicates whether to compile the skinning variants.
+     *                       Pass {@code FeatureState::INDETERMINATE} to compile both permutations.
+     * @param handler Handler to dispatch the callback or nullptr for the default handler.
+     * @param callback Callback called on the main thread when the compilation is done
+     *                       by the backend.
+     *
+     * @see Material#compile
+     */
+    public void compile(@NonNull Material.CompilerPriorityQueue priority, @NonNull Material material, @NonNull View view, @NonNull FeatureState directionalLighting, @NonNull FeatureState extraDirectionalLights, @NonNull FeatureState dynamicLighting, @NonNull FeatureState shadowReceiver, @NonNull FeatureState skinning, @Nullable Object handler, @Nullable Runnable callback) {
+        nCompile(getNativeObject(), priority.ordinal(), material.getNativeObject(), view.getNativeObject(), directionalLighting.toFilamentNative(), extraDirectionalLights.toFilamentNative(), dynamicLighting.toFilamentNative(), shadowReceiver.toFilamentNative(), skinning.toFilamentNative(), handler, callback);
+    }
+
     @UsedByNative("Engine.cpp")
     public long getNativeObject() {
         if (mNativeObject == 0) {
@@ -1600,6 +1631,7 @@ public class Engine {
     private static native boolean nSetFeatureFlag(long nativeEngine, @NonNull String name, boolean value);
     private static native boolean nGetFeatureFlag(long nativeEngine, @NonNull String name);
     private static native void nCompile(long nativeEngine, int priority, long material, long view, int shadowReceiver, int skinning, Object handler, Runnable callback);
+    private static native void nCompile(long nativeEngine, int priority, long material, long view, int directionalLighting, int extraDirectionalLights, int dynamicLighting, int shadowReceiver, int skinning, Object handler, Runnable callback);
     private static native void nDestroyEngine(long nativeEngine);
     private static native long nCreateSwapChain(long nativeEngine, Object nativeWindow, long flags);
     private static native long nCreateSwapChainHeadless(long nativeEngine, int width, int height, long flags);

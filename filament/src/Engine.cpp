@@ -543,6 +543,17 @@ void Engine::compile(CompilerPriorityQueue priority, Material const* material, V
             handler, std::move(callback));
 }
 
+void Engine::compile(CompilerPriorityQueue priority, Material const* material, View const* view,
+        tribool directionalLighting, tribool extraDirectionalLights, tribool dynamicLighting,
+        tribool shadowReceiver, tribool skinning, CallbackHandler* handler,
+        Invocable<void(Material*)>&& callback) {
+    downcast(this)->compile(priority,
+            downcast(material), downcast(view),
+            directionalLighting, extraDirectionalLights, dynamicLighting,
+            shadowReceiver, skinning,
+            handler, std::move(callback));
+}
+
 #if defined(__EMSCRIPTEN__)
 void Engine::resetBackendState() noexcept {
     downcast(this)->resetBackendState();
