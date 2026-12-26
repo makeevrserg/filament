@@ -207,6 +207,10 @@ math::float2 View::getLastDynamicResolutionScale() const noexcept {
     return downcast(this)->getLastDynamicResolutionScale();
 }
 
+void View::resetDynamicResolutionScale() noexcept {
+    downcast(this)->resetDynamicResolutionScale();
+}
+
 void View::setRenderQuality(const RenderQuality& renderQuality) noexcept {
     downcast(this)->setRenderQuality(renderQuality);
 }

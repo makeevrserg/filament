@@ -107,6 +107,13 @@ public:
         return mDerivative;
     }
 
+    void reset() noexcept {
+        mLastError = 0.0f;
+        mIntegral = 0.0f;
+        mDerivative = 0.0f;
+        mIntegralInhibition = 1.0f;
+    }
+
 private:
     float mKp = 0.1f;
     float mKi = 0.0f;

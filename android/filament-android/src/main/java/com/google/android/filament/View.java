@@ -994,6 +994,10 @@ public class View {
         return out;
     }
 
+    public void resetDynamicResolutionScale() {
+        nResetDynamicResolutionScale(getNativeObject());
+    }
+
     /**
      * Sets the rendering quality for this view.
      *
@@ -2472,6 +2476,7 @@ public class View {
     private static native int nGetDithering(long nativeView);
     private static native void nSetDynamicResolutionOptions(long nativeView, float minScale, float maxScale, float sharpness, boolean enabled, boolean homogeneousScaling, int quality);
     private static native void nGetLastDynamicResolutionScale(long nativeView, @Size(min = 2) float[] out);
+    private static native void nResetDynamicResolutionScale(long nativeView);
     private static native void nSetRenderQuality(long nativeView, int hdrColorBuffer);
     private static native void nSetDynamicLightingOptions(long nativeView, float zLightNear, float zLightFar);
     private static native void nSetGridSize(long nativeView, double size);
