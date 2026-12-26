@@ -597,6 +597,13 @@ public:
     math::float2 getLastDynamicResolutionScale() const noexcept;
 
     /**
+     * Resets the dynamic resolution scale factor and controller state back to the default
+     * scale (1.0 clamped to [minScale, maxScale]), ignoring stale frame-time history from
+     * the previous viewport or workload until fresh samples arrive.
+     */
+    void resetDynamicResolutionScale() noexcept;
+
+    /**
      * Sets the rendering quality for this view. Refer to RenderQuality for more
      * information about the different settings available.
      *

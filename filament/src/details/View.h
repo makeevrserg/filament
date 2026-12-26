@@ -430,6 +430,8 @@ public:
         return mScale;
     }
 
+    void resetDynamicResolutionScale() noexcept;
+
     void setRenderQuality(RenderQuality const& renderQuality) noexcept {
         mRenderQuality = renderQuality;
     }
@@ -742,6 +744,8 @@ private:
     PIDController mPidController;
     DynamicResolutionOptions mDynamicResolution;
     math::float2 mScale = 1.0f;
+    uint32_t mDynamicResolutionSettleFrames = 0;
+    bool mDynamicResolutionResetPending = false;
     bool mIsDynamicResolutionSupported = false;
 
     RenderQuality mRenderQuality;

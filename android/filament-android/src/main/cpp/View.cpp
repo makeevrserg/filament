@@ -462,6 +462,12 @@ Java_com_google_android_filament_View_nGetLastDynamicResolutionScale(JNIEnv *env
 }
 
 extern "C" JNIEXPORT void JNICALL
+Java_com_google_android_filament_View_nResetDynamicResolutionScale(JNIEnv*, jclass, jlong nativeView) {
+    View* const that = (View*) nativeView;
+    that->resetDynamicResolutionScale();
+}
+
+extern "C" JNIEXPORT void JNICALL
 Java_com_google_android_filament_View_nSetRenderQuality(JNIEnv *env, jclass clazz, jlong nativeView, jint hdrColorBuffer) {
     View* const that = (View*) nativeView;
     View::RenderQuality options;
